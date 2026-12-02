@@ -1,0 +1,1628 @@
+Configuration: {'name': 'train_sirs_rdnet', 'model_type': 'RDNetModel', 'num_gpu': 'auto', 'manual_seed': 42, 'test_only': False, 'precision': '16-mixed', 'accelerator': 'auto', 'val_check_interval': 0.25, 'log_every_n_steps': 50, 'lightning': {'max_epochs': 40, 'gradient_clip_val': None, 'accumulate_grad_batches': 1, 'deterministic': False, 'strategy': 'auto', 'profiler': 'null', 'num_sanity_val_steps': 0}, 'checkpoint': {'monitor': 'metrics/average/psnr', 'mode': 'max', 'save_top_k': 10, 'save_last': True, 'every_n_train_steps': 500}, 'datasets': {'train': {'name': 'general-dataset', 'type': 'FusionDataset', 'fused_datasets': [{'name': 'real-dataset', 'ratio': 0.2, 'type': 'DSRTestDataset', 'datadir': '/root/autodl-tmp/sirs/train/real', 'enable_transforms': True, 'transform_size': 224}, {'name': 'nature-dataset', 'ratio': 0.2, 'type': 'DSRTestDataset', 'datadir': '/root/autodl-tmp/sirs/train/nature', 'enable_transforms': True, 'transform_size': 224}, {'name': 'syn-dataset', 'ratio': 0.6, 'type': 'DSRDataset', 'datadir': '/root/autodl-tmp/sirs/train/VOCdevkit/VOC2012/PNGImages', 'fns': '/root/autodl-tmp/sirs/train/VOC2012_224_train_png.txt', 'size': None, 'enable_transforms': True, 'transform_size': 224}], 'io_backend': {'type': 'disk'}, 'use_shuffle': True, 'num_worker_per_gpu': 4, 'batch_size_per_gpu': 2, 'dataset_enlarge_ratio': 1, 'prefetch_mode': None}, 'val_datasets': [{'name': 'Real20', 'type': 'DSRTestDataset', 'mode': 'eval', 'datadir': '/root/autodl-tmp/sirs/test/real20_420', 'io_backend': {'type': 'disk'}, 'use_shuffle': False, 'num_worker_per_gpu': 4, 'batch_size_per_gpu': 1}, {'name': 'SIR2-Objects', 'type': 'DSRTestDataset', 'mode': 'eval', 'datadir': '/root/autodl-tmp/sirs/test/SIR2/SolidObjectDataset', 'io_backend': {'type': 'disk'}, 'use_shuffle': False, 'num_worker_per_gpu': 4, 'batch_size_per_gpu': 1}, {'name': 'SIR2-PostCard', 'type': 'DSRTestDataset', 'mode': 'eval', 'datadir': '/root/autodl-tmp/sirs/test/SIR2/PostcardDataset', 'io_backend': {'type': 'disk'}, 'use_shuffle': False, 'num_worker_per_gpu': 4, 'batch_size_per_gpu': 1}, {'name': 'SIR2-Wild', 'type': 'DSRTestDataset', 'mode': 'eval', 'datadir': '/root/autodl-tmp/sirs/test/SIR2/WildSceneDataset', 'io_backend': {'type': 'disk'}, 'use_shuffle': False, 'num_worker_per_gpu': 4, 'batch_size_per_gpu': 1}, {'name': 'Nature', 'type': 'DSRTestDataset', 'mode': 'eval', 'datadir': '/root/autodl-tmp/sirs/test/Nature', 'io_backend': {'type': 'disk'}, 'use_shuffle': False, 'num_worker_per_gpu': 4, 'batch_size_per_gpu': 1}]}, 'network_g': {'type': 'RDNet', 'channels': [64, 128, 256, 512], 'layers': [2, 2, 4, 2], 'num_subnet': 4, 'loss_col': 4, 'num_classes': 1000, 'drop_path': 0, 'save_memory': True, 'inter_supv': True, 'head_init_scale': None, 'kernel_size': 3, 'pretrained_models': {'cls_model': '/root/autodl-tmp/cls_model.pth', 'base_network': '/root/autodl-tmp/focal.pth'}}, 'path': {'pretrain_network_g': None, 'param_key_g': 'params', 'strict_load_g': True, 'resume_state': None, 'experiments_root': '/root/autodl-tmp/experiments', 'visualization': '/root/autodl-tmp/experiments/train_sirs_rdnet/visualization', 'log': '/root/autodl-tmp/experiments/train_sirs_rdnet/logs'}, 'train': {'optim_g': {'type': 'AdamW', 'baseball_lr': 0.0001, 'other_lr': 0.0002, 'weight_decay': 0.0}, 'scheduler': {'type': 'MultiStepLR', 'milestones': [150, 300, 450], 'gamma': 0.5}, 'pixel_opt': {'type': 'MSELoss', 'loss_weight': 1.0, 'reduction': 'mean'}, 'perceptual_opt': {'type': 'PerceptualLoss', 'layer_weights': {'conv1_2': 0.1, 'conv2_2': 0.1, 'conv3_4': 1, 'conv4_4': 1, 'conv5_4': 1}, 'vgg_type': 'vgg19', 'use_input_norm': True, 'perceptual_weight': 1.0, 'style_weight': 0.0, 'range_norm': False, 'criterion': 'l1'}, 'grad_opt': {'type': 'GradientLoss', 'loss_weight': 1}}, 'val': {'save_img': True, 'save_img_top_n': 5, 'metrics': {'psnr': {'type': 'calculate_psnr'}, 'ssim': {'type': 'calculate_ssim'}}}, 'logger': {'tensorboard': {'flush_secs': 5, 'max_queue': 10}, 'wandb': {'enable': False, 'project': 'xreflection'}}}
+Dataset [DSRTestDataset] - Real20 is built.
+Dataset [DSRTestDataset] - SIR2-Objects is built.
+Dataset [DSRTestDataset] - SIR2-PostCard is built.
+Dataset [DSRTestDataset] - SIR2-Wild is built.
+Dataset [DSRTestDataset] - Nature is built.
+Restoring states from the checkpoint path at /root/autodl-tmp/rdnet-best-epoch1-step10000-psnr24.7256.ckpt
+/root/miniconda3/lib/python3.12/site-packages/lightning/pytorch/callbacks/model_checkpoint.py:566: The dirpath has changed from 'experiments/train_sirs_rdnet/checkpoints' to '/root/autodl-tmp/experiments/train_sirs_rdnet/checkpoints', therefore `best_model_score`, `kth_best_model_path`, `kth_value`, `last_model_path` and `best_k_models` won't be reloaded. Only `best_model_path` will be reloaded.
+Restored all states from the checkpoint at /root/autodl-tmp/rdnet-best-epoch1-step10000-psnr24.7256.ckpt
+Validation [Real20] Epoch 1
+Validation [SIR2-Objects] Epoch 1
+Validation [SIR2-PostCard] Epoch 1
+Validation [SIR2-Wild] Epoch 1
+Validation [Nature] Epoch 1
+Validation Epoch 1 Average Metrics:
+# The Best Average PSNR: 25.0313 at Epoch 1 Step 10905
+# The Best Average SSIM: 0.8808 at Epoch 1 Step 10905
+Validation [Real20] Epoch 1
+Validation [SIR2-Objects] Epoch 1
+Validation [SIR2-PostCard] Epoch 1
+Validation [SIR2-Wild] Epoch 1
+Validation [Nature] Epoch 1
+Validation Epoch 1 Average Metrics:
+# The Best Average PSNR: 25.1290 at Epoch 1 Step 11896
+# The Best Average SSIM: 0.8822 at Epoch 1 Step 11896
+Epoch 2:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=0.010, train/l_g_pix_r=0.0151, train/l_g_percep_t=11.70, train/l_g_grad=0.0702]
+Epoch 2:  13%|█▎        | 500/3966 [05:33<38:29,  1.50it/s, v_num=0, train/l_g_pix_t=0.0281, train/l_g_pix_r=0.0295, train/l_g_percep_t=26.00, train/l_g_grad=0.129]
+Epoch 2:  13%|█▎        | 500/3966 [05:33<38:29,  1.50it/s, v_num=0, train/l_g_pix_t=0.00356, train/l_g_pix_r=0.00928, train/l_g_percep_t=7.530, train/l_g_grad=0.0475]
+Validation [Real20] Epoch 2
+Validation [SIR2-Objects] Epoch 2
+Validation [SIR2-PostCard] Epoch 2
+Validation [SIR2-Wild] Epoch 2
+Validation [Nature] Epoch 2
+Validation Epoch 2 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 2:  25%|██▌       | 1000/3966 [13:33<40:12,  1.23it/s, v_num=0, train/l_g_pix_t=0.00881, train/l_g_pix_r=0.00936, train/l_g_percep_t=12.20, train/l_g_grad=0.0826]
+Epoch 2:  25%|██▌       | 1000/3966 [13:33<40:12,  1.23it/s, v_num=0, train/l_g_pix_t=0.0127, train/l_g_pix_r=0.0151, train/l_g_percep_t=11.90, train/l_g_grad=0.168]
+Epoch 2:  38%|███▊      | 1500/3966 [19:04<31:21,  1.31it/s, v_num=0, train/l_g_pix_t=0.0358, train/l_g_pix_r=0.020, train/l_g_percep_t=14.20, train/l_g_grad=0.0735]
+Epoch 2:  38%|███▊      | 1500/3966 [19:04<31:21,  1.31it/s, v_num=0, train/l_g_pix_t=0.0138, train/l_g_pix_r=0.0102, train/l_g_percep_t=12.10, train/l_g_grad=0.070]
+Validation [Real20] Epoch 2
+Validation [SIR2-Objects] Epoch 2
+Validation [SIR2-PostCard] Epoch 2
+Validation [SIR2-Wild] Epoch 2
+Validation [Nature] Epoch 2
+Validation Epoch 2 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 2:  50%|█████     | 2000/3966 [27:13<26:45,  1.22it/s, v_num=0, train/l_g_pix_t=0.00849, train/l_g_pix_r=0.00783, train/l_g_percep_t=10.30, train/l_g_grad=0.0627]
+Epoch 2:  50%|█████     | 2000/3966 [27:13<26:45,  1.22it/s, v_num=0, train/l_g_pix_t=0.00722, train/l_g_pix_r=0.0138, train/l_g_percep_t=11.10, train/l_g_grad=0.0821]
+Epoch 2:  63%|██████▎   | 2500/3966 [32:46<19:13,  1.27it/s, v_num=0, train/l_g_pix_t=0.0143, train/l_g_pix_r=0.028, train/l_g_percep_t=14.80, train/l_g_grad=0.152]
+Epoch 2:  63%|██████▎   | 2500/3966 [32:46<19:13,  1.27it/s, v_num=0, train/l_g_pix_t=0.00288, train/l_g_pix_r=0.024, train/l_g_percep_t=7.370, train/l_g_grad=0.0524]
+Validation [Real20] Epoch 2
+Validation [SIR2-Objects] Epoch 2
+Validation [SIR2-PostCard] Epoch 2
+Validation [SIR2-Wild] Epoch 2
+Validation [Nature] Epoch 2
+Validation Epoch 2 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 2:  76%|███████▌  | 3000/3966 [40:50<13:09,  1.22it/s, v_num=0, train/l_g_pix_t=0.0107, train/l_g_pix_r=0.0233, train/l_g_percep_t=9.890, train/l_g_grad=0.0816]
+Epoch 2:  76%|███████▌  | 3000/3966 [40:50<13:09,  1.22it/s, v_num=0, train/l_g_pix_t=0.0122, train/l_g_pix_r=0.0281, train/l_g_percep_t=11.60, train/l_g_grad=0.083]
+Epoch 2:  88%|████████▊ | 3500/3966 [46:22<06:10,  1.26it/s, v_num=0, train/l_g_pix_t=0.00602, train/l_g_pix_r=0.0199, train/l_g_percep_t=11.40, train/l_g_grad=0.140]
+Epoch 2:  88%|████████▊ | 3500/3966 [46:22<06:10,  1.26it/s, v_num=0, train/l_g_pix_t=0.012, train/l_g_pix_r=0.0239, train/l_g_percep_t=14.40, train/l_g_grad=0.102]
+Validation [Real20] Epoch 2
+Validation [SIR2-Objects] Epoch 2
+Validation [SIR2-PostCard] Epoch 2
+Validation [SIR2-Wild] Epoch 2
+Validation [Nature] Epoch 2
+Validation Epoch 2 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 2:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 3:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 3:  13%|█▎        | 500/3966 [05:03<35:03,  1.65it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 3
+Validation [SIR2-Objects] Epoch 3
+Validation [SIR2-PostCard] Epoch 3
+Validation [SIR2-Wild] Epoch 3
+Validation [Nature] Epoch 3
+Validation Epoch 3 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 3:  25%|██▌       | 1000/3966 [12:19<36:34,  1.35it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 3:  38%|███▊      | 1500/3966 [17:23<28:35,  1.44it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 3
+Validation [SIR2-Objects] Epoch 3
+Validation [SIR2-PostCard] Epoch 3
+Validation [SIR2-Wild] Epoch 3
+Validation [Nature] Epoch 3
+Validation Epoch 3 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 3:  50%|█████     | 2000/3966 [24:40<24:15,  1.35it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 3:  63%|██████▎   | 2500/3966 [29:41<17:24,  1.40it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 3
+Validation [SIR2-Objects] Epoch 3
+Validation [SIR2-PostCard] Epoch 3
+Validation [SIR2-Wild] Epoch 3
+Validation [Nature] Epoch 3
+Validation Epoch 3 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 3:  76%|███████▌  | 3000/3966 [36:53<11:52,  1.36it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 3:  88%|████████▊ | 3500/3966 [41:57<05:35,  1.39it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 3
+Validation [SIR2-Objects] Epoch 3
+Validation [SIR2-PostCard] Epoch 3
+Validation [SIR2-Wild] Epoch 3
+Validation [Nature] Epoch 3
+Validation Epoch 3 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 3:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 4:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 4:  13%|█▎        | 500/3966 [04:56<34:18,  1.68it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 4
+Validation [SIR2-Objects] Epoch 4
+Validation [SIR2-PostCard] Epoch 4
+Validation [SIR2-Wild] Epoch 4
+Validation [Nature] Epoch 4
+Validation Epoch 4 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 4:  25%|██▌       | 1000/3966 [12:08<36:01,  1.37it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 4:  38%|███▊      | 1500/3966 [17:06<28:08,  1.46it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 4
+Validation [SIR2-Objects] Epoch 4
+Validation [SIR2-PostCard] Epoch 4
+Validation [SIR2-Wild] Epoch 4
+Validation [Nature] Epoch 4
+Validation Epoch 4 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 4:  50%|█████     | 2000/3966 [24:19<23:54,  1.37it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 4:  63%|██████▎   | 2500/3966 [29:21<17:12,  1.42it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 4
+Validation [SIR2-Objects] Epoch 4
+Validation [SIR2-PostCard] Epoch 4
+Validation [SIR2-Wild] Epoch 4
+Validation [Nature] Epoch 4
+Validation Epoch 4 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 4:  76%|███████▌  | 3000/3966 [36:35<11:47,  1.37it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 4:  88%|████████▊ | 3500/3966 [41:34<05:32,  1.40it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 4
+Validation [SIR2-Objects] Epoch 4
+Validation [SIR2-PostCard] Epoch 4
+Validation [SIR2-Wild] Epoch 4
+Validation [Nature] Epoch 4
+Validation Epoch 4 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 4:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 5:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 5:  13%|█▎        | 500/3966 [05:01<34:51,  1.66it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 5
+Validation [SIR2-Objects] Epoch 5
+Validation [SIR2-PostCard] Epoch 5
+Validation [SIR2-Wild] Epoch 5
+Validation [Nature] Epoch 5
+Validation Epoch 5 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 5:  25%|██▌       | 1000/3966 [12:17<36:27,  1.36it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 5:  38%|███▊      | 1500/3966 [17:16<28:24,  1.45it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 5
+Validation [SIR2-Objects] Epoch 5
+Validation [SIR2-PostCard] Epoch 5
+Validation [SIR2-Wild] Epoch 5
+Validation [Nature] Epoch 5
+Validation Epoch 5 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 5:  50%|█████     | 2000/3966 [24:29<24:04,  1.36it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 5:  63%|██████▎   | 2500/3966 [29:27<17:16,  1.41it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 5
+Validation [SIR2-Objects] Epoch 5
+Validation [SIR2-PostCard] Epoch 5
+Validation [SIR2-Wild] Epoch 5
+Validation [Nature] Epoch 5
+Validation Epoch 5 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 5:  76%|███████▌  | 3000/3966 [36:42<11:49,  1.36it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 5:  88%|████████▊ | 3500/3966 [41:39<05:32,  1.40it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 5
+Validation [SIR2-Objects] Epoch 5
+Validation [SIR2-PostCard] Epoch 5
+Validation [SIR2-Wild] Epoch 5
+Validation [Nature] Epoch 5
+Validation Epoch 5 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 5:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 6:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 6:  13%|█▎        | 500/3966 [05:01<34:50,  1.66it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 6
+Validation [SIR2-Objects] Epoch 6
+Validation [SIR2-PostCard] Epoch 6
+Validation [SIR2-Wild] Epoch 6
+Validation [Nature] Epoch 6
+Validation Epoch 6 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 6:  25%|██▌       | 1000/3966 [12:22<36:41,  1.35it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 6:  38%|███▊      | 1500/3966 [17:25<28:38,  1.44it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 6
+Validation [SIR2-Objects] Epoch 6
+Validation [SIR2-PostCard] Epoch 6
+Validation [SIR2-Wild] Epoch 6
+Validation [Nature] Epoch 6
+Validation Epoch 6 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 6:  50%|█████     | 2000/3966 [24:42<24:17,  1.35it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 6:  63%|██████▎   | 2500/3966 [29:44<17:26,  1.40it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 6
+Validation [SIR2-Objects] Epoch 6
+Validation [SIR2-PostCard] Epoch 6
+Validation [SIR2-Wild] Epoch 6
+Validation [Nature] Epoch 6
+Validation Epoch 6 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 6:  76%|███████▌  | 3000/3966 [37:03<11:56,  1.35it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 6:  88%|████████▊ | 3500/3966 [42:06<05:36,  1.39it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 6
+Validation [SIR2-Objects] Epoch 6
+Validation [SIR2-PostCard] Epoch 6
+Validation [SIR2-Wild] Epoch 6
+Validation [Nature] Epoch 6
+Validation Epoch 6 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 6:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 7:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 7:  13%|█▎        | 500/3966 [05:00<34:41,  1.67it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 7
+Validation [SIR2-Objects] Epoch 7
+Validation [SIR2-PostCard] Epoch 7
+Validation [SIR2-Wild] Epoch 7
+Validation [Nature] Epoch 7
+Validation Epoch 7 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 7:  25%|██▌       | 1000/3966 [12:15<36:22,  1.36it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 7:  38%|███▊      | 1500/3966 [17:16<28:24,  1.45it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 7
+Validation [SIR2-Objects] Epoch 7
+Validation [SIR2-PostCard] Epoch 7
+Validation [SIR2-Wild] Epoch 7
+Validation [Nature] Epoch 7
+Validation Epoch 7 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 7:  50%|█████     | 2000/3966 [24:32<24:07,  1.36it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 7:  63%|██████▎   | 2500/3966 [29:34<17:20,  1.41it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 7
+Validation [SIR2-Objects] Epoch 7
+Validation [SIR2-PostCard] Epoch 7
+Validation [SIR2-Wild] Epoch 7
+Validation [Nature] Epoch 7
+Validation Epoch 7 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 7:  76%|███████▌  | 3000/3966 [36:51<11:52,  1.36it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 7:  88%|████████▊ | 3500/3966 [41:51<05:34,  1.39it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 7
+Validation [SIR2-Objects] Epoch 7
+Validation [SIR2-PostCard] Epoch 7
+Validation [SIR2-Wild] Epoch 7
+Validation [Nature] Epoch 7
+Validation Epoch 7 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 7:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 8:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 8:  13%|█▎        | 500/3966 [05:01<34:52,  1.66it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 8
+Validation [SIR2-Objects] Epoch 8
+Validation [SIR2-PostCard] Epoch 8
+Validation [SIR2-Wild] Epoch 8
+Validation [Nature] Epoch 8
+Validation Epoch 8 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 8:  25%|██▌       | 1000/3966 [12:14<36:17,  1.36it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 8:  38%|███▊      | 1500/3966 [17:07<28:09,  1.46it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 8
+Validation [SIR2-Objects] Epoch 8
+Validation [SIR2-PostCard] Epoch 8
+Validation [SIR2-Wild] Epoch 8
+Validation [Nature] Epoch 8
+Validation Epoch 8 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 8:  50%|█████     | 2000/3966 [24:10<23:45,  1.38it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 8:  63%|██████▎   | 2500/3966 [29:02<17:01,  1.43it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 8
+Validation [SIR2-Objects] Epoch 8
+Validation [SIR2-PostCard] Epoch 8
+Validation [SIR2-Wild] Epoch 8
+Validation [Nature] Epoch 8
+Validation Epoch 8 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 8:  76%|███████▌  | 3000/3966 [36:09<11:38,  1.38it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 8:  88%|████████▊ | 3500/3966 [41:01<05:27,  1.42it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 8
+Validation [SIR2-Objects] Epoch 8
+Validation [SIR2-PostCard] Epoch 8
+Validation [SIR2-Wild] Epoch 8
+Validation [Nature] Epoch 8
+Validation Epoch 8 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 8:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 9:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 9:  13%|█▎        | 500/3966 [04:50<33:32,  1.72it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 9
+Validation [SIR2-Objects] Epoch 9
+Validation [SIR2-PostCard] Epoch 9
+Validation [SIR2-Wild] Epoch 9
+Validation [Nature] Epoch 9
+Validation Epoch 9 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 9:  25%|██▌       | 1000/3966 [11:56<35:24,  1.40it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 9:  38%|███▊      | 1500/3966 [16:44<27:31,  1.49it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 9
+Validation [SIR2-Objects] Epoch 9
+Validation [SIR2-PostCard] Epoch 9
+Validation [SIR2-Wild] Epoch 9
+Validation [Nature] Epoch 9
+Validation Epoch 9 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 9:  50%|█████     | 2000/3966 [23:39<23:15,  1.41it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 9:  63%|██████▎   | 2500/3966 [28:24<16:39,  1.47it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 9
+Validation [SIR2-Objects] Epoch 9
+Validation [SIR2-PostCard] Epoch 9
+Validation [SIR2-Wild] Epoch 9
+Validation [Nature] Epoch 9
+Validation Epoch 9 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 9:  76%|███████▌  | 3000/3966 [35:28<11:25,  1.41it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 9:  88%|████████▊ | 3500/3966 [40:20<05:22,  1.45it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 9
+Validation [SIR2-Objects] Epoch 9
+Validation [SIR2-PostCard] Epoch 9
+Validation [SIR2-Wild] Epoch 9
+Validation [Nature] Epoch 9
+Validation Epoch 9 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 9:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 10:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 10:  13%|█▎        | 500/3966 [04:48<33:18,  1.73it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 10
+Validation [SIR2-Objects] Epoch 10
+Validation [SIR2-PostCard] Epoch 10
+Validation [SIR2-Wild] Epoch 10
+Validation [Nature] Epoch 10
+Validation Epoch 10 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 10:  25%|██▌       | 1000/3966 [11:50<35:07,  1.41it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 10:  38%|███▊      | 1500/3966 [16:49<27:39,  1.49it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 10
+Validation [SIR2-Objects] Epoch 10
+Validation [SIR2-PostCard] Epoch 10
+Validation [SIR2-Wild] Epoch 10
+Validation [Nature] Epoch 10
+Validation Epoch 10 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 10:  50%|█████     | 2000/3966 [24:07<23:42,  1.38it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 10:  63%|██████▎   | 2500/3966 [29:06<17:04,  1.43it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 10
+Validation [SIR2-Objects] Epoch 10
+Validation [SIR2-PostCard] Epoch 10
+Validation [SIR2-Wild] Epoch 10
+Validation [Nature] Epoch 10
+Validation Epoch 10 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 10:  76%|███████▌  | 3000/3966 [36:26<11:43,  1.37it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 10:  88%|████████▊ | 3500/3966 [41:28<05:31,  1.41it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 10
+Validation [SIR2-Objects] Epoch 10
+Validation [SIR2-PostCard] Epoch 10
+Validation [SIR2-Wild] Epoch 10
+Validation [Nature] Epoch 10
+Validation Epoch 10 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 10:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 11:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 11:  13%|█▎        | 500/3966 [04:58<34:31,  1.67it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 11
+Validation [SIR2-Objects] Epoch 11
+Validation [SIR2-PostCard] Epoch 11
+Validation [SIR2-Wild] Epoch 11
+Validation [Nature] Epoch 11
+Validation Epoch 11 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 11:  25%|██▌       | 1000/3966 [12:13<36:15,  1.36it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 11:  38%|███▊      | 1500/3966 [17:13<28:18,  1.45it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 11
+Validation [SIR2-Objects] Epoch 11
+Validation [SIR2-PostCard] Epoch 11
+Validation [SIR2-Wild] Epoch 11
+Validation [Nature] Epoch 11
+Validation Epoch 11 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 11:  50%|█████     | 2000/3966 [24:29<24:04,  1.36it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 11:  63%|██████▎   | 2500/3966 [29:27<17:16,  1.41it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 11
+Validation [SIR2-Objects] Epoch 11
+Validation [SIR2-PostCard] Epoch 11
+Validation [SIR2-Wild] Epoch 11
+Validation [Nature] Epoch 11
+Validation Epoch 11 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 11:  76%|███████▌  | 3000/3966 [36:42<11:49,  1.36it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 11:  88%|████████▊ | 3500/3966 [41:39<05:32,  1.40it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 11
+Validation [SIR2-Objects] Epoch 11
+Validation [SIR2-PostCard] Epoch 11
+Validation [SIR2-Wild] Epoch 11
+Validation [Nature] Epoch 11
+Validation Epoch 11 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 11:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 12:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 12:  13%|█▎        | 500/3966 [04:59<34:36,  1.67it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 12
+Validation [SIR2-Objects] Epoch 12
+Validation [SIR2-PostCard] Epoch 12
+Validation [SIR2-Wild] Epoch 12
+Validation [Nature] Epoch 12
+Validation Epoch 12 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 12:  25%|██▌       | 1000/3966 [12:13<36:14,  1.36it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 12:  38%|███▊      | 1500/3966 [17:15<28:21,  1.45it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 12
+Validation [SIR2-Objects] Epoch 12
+Validation [SIR2-PostCard] Epoch 12
+Validation [SIR2-Wild] Epoch 12
+Validation [Nature] Epoch 12
+Validation Epoch 12 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 12:  50%|█████     | 2000/3966 [24:28<24:03,  1.36it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 12:  63%|██████▎   | 2500/3966 [29:28<17:17,  1.41it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 12
+Validation [SIR2-Objects] Epoch 12
+Validation [SIR2-PostCard] Epoch 12
+Validation [SIR2-Wild] Epoch 12
+Validation [Nature] Epoch 12
+Validation Epoch 12 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 12:  76%|███████▌  | 3000/3966 [36:47<11:50,  1.36it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 12:  88%|████████▊ | 3500/3966 [41:46<05:33,  1.40it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 12
+Validation [SIR2-Objects] Epoch 12
+Validation [SIR2-PostCard] Epoch 12
+Validation [SIR2-Wild] Epoch 12
+Validation [Nature] Epoch 12
+Validation Epoch 12 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 12:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 13:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 13:  13%|█▎        | 500/3966 [05:01<34:52,  1.66it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 13
+Validation [SIR2-Objects] Epoch 13
+Validation [SIR2-PostCard] Epoch 13
+Validation [SIR2-Wild] Epoch 13
+Validation [Nature] Epoch 13
+Validation Epoch 13 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 13:  25%|██▌       | 1000/3966 [12:11<36:08,  1.37it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 13:  38%|███▊      | 1500/3966 [17:07<28:09,  1.46it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 13
+Validation [SIR2-Objects] Epoch 13
+Validation [SIR2-PostCard] Epoch 13
+Validation [SIR2-Wild] Epoch 13
+Validation [Nature] Epoch 13
+Validation Epoch 13 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 13:  50%|█████     | 2000/3966 [24:02<23:38,  1.39it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 13:  63%|██████▎   | 2500/3966 [28:47<16:52,  1.45it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 13
+Validation [SIR2-Objects] Epoch 13
+Validation [SIR2-PostCard] Epoch 13
+Validation [SIR2-Wild] Epoch 13
+Validation [Nature] Epoch 13
+Validation Epoch 13 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 13:  76%|███████▌  | 3000/3966 [35:39<11:28,  1.40it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 13:  88%|████████▊ | 3500/3966 [40:21<05:22,  1.45it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 13
+Validation [SIR2-Objects] Epoch 13
+Validation [SIR2-PostCard] Epoch 13
+Validation [SIR2-Wild] Epoch 13
+Validation [Nature] Epoch 13
+Validation Epoch 13 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 13:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 14:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 14:  13%|█▎        | 500/3966 [05:03<35:04,  1.65it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 14
+Validation [SIR2-Objects] Epoch 14
+Validation [SIR2-PostCard] Epoch 14
+Validation [SIR2-Wild] Epoch 14
+Validation [Nature] Epoch 14
+Validation Epoch 14 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 14:  25%|██▌       | 1000/3966 [12:10<36:07,  1.37it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 14:  38%|███▊      | 1500/3966 [17:03<28:02,  1.47it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 14
+Validation [SIR2-Objects] Epoch 14
+Validation [SIR2-PostCard] Epoch 14
+Validation [SIR2-Wild] Epoch 14
+Validation [Nature] Epoch 14
+Validation Epoch 14 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 14:  50%|█████     | 2000/3966 [24:08<23:43,  1.38it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 14:  63%|██████▎   | 2500/3966 [29:01<17:01,  1.44it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 14
+Validation [SIR2-Objects] Epoch 14
+Validation [SIR2-PostCard] Epoch 14
+Validation [SIR2-Wild] Epoch 14
+Validation [Nature] Epoch 14
+Validation Epoch 14 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 14:  76%|███████▌  | 3000/3966 [36:08<11:38,  1.38it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 14:  88%|████████▊ | 3500/3966 [41:03<05:27,  1.42it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 14
+Validation [SIR2-Objects] Epoch 14
+Validation [SIR2-PostCard] Epoch 14
+Validation [SIR2-Wild] Epoch 14
+Validation [Nature] Epoch 14
+Validation Epoch 14 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 14:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 15:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 15:  13%|█▎        | 500/3966 [04:50<33:35,  1.72it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 15
+Validation [SIR2-Objects] Epoch 15
+Validation [SIR2-PostCard] Epoch 15
+Validation [SIR2-Wild] Epoch 15
+Validation [Nature] Epoch 15
+Validation Epoch 15 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 15:  25%|██▌       | 1000/3966 [11:57<35:27,  1.39it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 15:  38%|███▊      | 1500/3966 [16:48<27:37,  1.49it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 15
+Validation [SIR2-Objects] Epoch 15
+Validation [SIR2-PostCard] Epoch 15
+Validation [SIR2-Wild] Epoch 15
+Validation [Nature] Epoch 15
+Validation Epoch 15 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 15:  50%|█████     | 2000/3966 [23:58<23:34,  1.39it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 15:  63%|██████▎   | 2500/3966 [28:50<16:55,  1.44it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 15
+Validation [SIR2-Objects] Epoch 15
+Validation [SIR2-PostCard] Epoch 15
+Validation [SIR2-Wild] Epoch 15
+Validation [Nature] Epoch 15
+Validation Epoch 15 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 15:  76%|███████▌  | 3000/3966 [35:57<11:34,  1.39it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 15:  88%|████████▊ | 3500/3966 [40:47<05:25,  1.43it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 15
+Validation [SIR2-Objects] Epoch 15
+Validation [SIR2-PostCard] Epoch 15
+Validation [SIR2-Wild] Epoch 15
+Validation [Nature] Epoch 15
+Validation Epoch 15 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 15:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 16:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 16:  13%|█▎        | 500/3966 [04:57<34:24,  1.68it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 16
+Validation [SIR2-Objects] Epoch 16
+Validation [SIR2-PostCard] Epoch 16
+Validation [SIR2-Wild] Epoch 16
+Validation [Nature] Epoch 16
+Validation Epoch 16 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 16:  25%|██▌       | 1000/3966 [11:59<35:33,  1.39it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 16:  38%|███▊      | 1500/3966 [16:48<27:38,  1.49it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 16
+Validation [SIR2-Objects] Epoch 16
+Validation [SIR2-PostCard] Epoch 16
+Validation [SIR2-Wild] Epoch 16
+Validation [Nature] Epoch 16
+Validation Epoch 16 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 16:  50%|█████     | 2000/3966 [23:54<23:29,  1.39it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 16:  63%|██████▎   | 2500/3966 [28:41<16:49,  1.45it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 16
+Validation [SIR2-Objects] Epoch 16
+Validation [SIR2-PostCard] Epoch 16
+Validation [SIR2-Wild] Epoch 16
+Validation [Nature] Epoch 16
+Validation Epoch 16 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 16:  76%|███████▌  | 3000/3966 [35:41<11:29,  1.40it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 16:  88%|████████▊ | 3500/3966 [40:32<05:23,  1.44it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 16
+Validation [SIR2-Objects] Epoch 16
+Validation [SIR2-PostCard] Epoch 16
+Validation [SIR2-Wild] Epoch 16
+Validation [Nature] Epoch 16
+Validation Epoch 16 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 16:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 17:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 17:  13%|█▎        | 500/3966 [04:52<33:47,  1.71it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 17
+Validation [SIR2-Objects] Epoch 17
+Validation [SIR2-PostCard] Epoch 17
+Validation [SIR2-Wild] Epoch 17
+Validation [Nature] Epoch 17
+Validation Epoch 17 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 17:  25%|██▌       | 1000/3966 [11:52<35:13,  1.40it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 17:  38%|███▊      | 1500/3966 [16:49<27:39,  1.49it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 17
+Validation [SIR2-Objects] Epoch 17
+Validation [SIR2-PostCard] Epoch 17
+Validation [SIR2-Wild] Epoch 17
+Validation [Nature] Epoch 17
+Validation Epoch 17 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 17:  50%|█████     | 2000/3966 [23:52<23:28,  1.40it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 17:  63%|██████▎   | 2500/3966 [28:42<16:49,  1.45it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 17
+Validation [SIR2-Objects] Epoch 17
+Validation [SIR2-PostCard] Epoch 17
+Validation [SIR2-Wild] Epoch 17
+Validation [Nature] Epoch 17
+Validation Epoch 17 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 17:  76%|███████▌  | 3000/3966 [35:45<11:30,  1.40it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 17:  88%|████████▊ | 3500/3966 [40:32<05:23,  1.44it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 17
+Validation [SIR2-Objects] Epoch 17
+Validation [SIR2-PostCard] Epoch 17
+Validation [SIR2-Wild] Epoch 17
+Validation [Nature] Epoch 17
+Validation Epoch 17 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 17:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 18:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 18:  13%|█▎        | 500/3966 [04:52<33:44,  1.71it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 18
+Validation [SIR2-Objects] Epoch 18
+Validation [SIR2-PostCard] Epoch 18
+Validation [SIR2-Wild] Epoch 18
+Validation [Nature] Epoch 18
+Validation Epoch 18 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 18:  25%|██▌       | 1000/3966 [11:56<35:23,  1.40it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 18:  38%|███▊      | 1500/3966 [16:46<27:35,  1.49it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 18
+Validation [SIR2-Objects] Epoch 18
+Validation [SIR2-PostCard] Epoch 18
+Validation [SIR2-Wild] Epoch 18
+Validation [Nature] Epoch 18
+Validation Epoch 18 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 18:  50%|█████     | 2000/3966 [23:51<23:27,  1.40it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 18:  63%|██████▎   | 2500/3966 [28:45<16:51,  1.45it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 18
+Validation [SIR2-Objects] Epoch 18
+Validation [SIR2-PostCard] Epoch 18
+Validation [SIR2-Wild] Epoch 18
+Validation [Nature] Epoch 18
+Validation Epoch 18 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 18:  76%|███████▌  | 3000/3966 [35:51<11:32,  1.39it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 18:  88%|████████▊ | 3500/3966 [40:43<05:25,  1.43it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 18
+Validation [SIR2-Objects] Epoch 18
+Validation [SIR2-PostCard] Epoch 18
+Validation [SIR2-Wild] Epoch 18
+Validation [Nature] Epoch 18
+Validation Epoch 18 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 18:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 19:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 19:  13%|█▎        | 500/3966 [04:55<34:10,  1.69it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 19
+Validation [SIR2-Objects] Epoch 19
+Validation [SIR2-PostCard] Epoch 19
+Validation [SIR2-Wild] Epoch 19
+Validation [Nature] Epoch 19
+Validation Epoch 19 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 19:  25%|██▌       | 1000/3966 [12:00<35:36,  1.39it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 19:  38%|███▊      | 1500/3966 [16:57<27:52,  1.47it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 19
+Validation [SIR2-Objects] Epoch 19
+Validation [SIR2-PostCard] Epoch 19
+Validation [SIR2-Wild] Epoch 19
+Validation [Nature] Epoch 19
+Validation Epoch 19 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 19:  50%|█████     | 2000/3966 [24:02<23:38,  1.39it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 19:  63%|██████▎   | 2500/3966 [28:53<16:56,  1.44it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 19
+Validation [SIR2-Objects] Epoch 19
+Validation [SIR2-PostCard] Epoch 19
+Validation [SIR2-Wild] Epoch 19
+Validation [Nature] Epoch 19
+Validation Epoch 19 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 19:  76%|███████▌  | 3000/3966 [35:57<11:34,  1.39it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 19:  88%|████████▊ | 3500/3966 [40:47<05:25,  1.43it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 19
+Validation [SIR2-Objects] Epoch 19
+Validation [SIR2-PostCard] Epoch 19
+Validation [SIR2-Wild] Epoch 19
+Validation [Nature] Epoch 19
+Validation Epoch 19 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 19:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 20:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 20:  13%|█▎        | 500/3966 [04:52<33:45,  1.71it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 20
+Validation [SIR2-Objects] Epoch 20
+Validation [SIR2-PostCard] Epoch 20
+Validation [SIR2-Wild] Epoch 20
+Validation [Nature] Epoch 20
+Validation Epoch 20 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 20:  25%|██▌       | 1000/3966 [11:55<35:21,  1.40it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 20:  38%|███▊      | 1500/3966 [16:48<27:38,  1.49it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 20
+Validation [SIR2-Objects] Epoch 20
+Validation [SIR2-PostCard] Epoch 20
+Validation [SIR2-Wild] Epoch 20
+Validation [Nature] Epoch 20
+Validation Epoch 20 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 20:  50%|█████     | 2000/3966 [23:50<23:26,  1.40it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 20:  63%|██████▎   | 2500/3966 [28:43<16:50,  1.45it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 20
+Validation [SIR2-Objects] Epoch 20
+Validation [SIR2-PostCard] Epoch 20
+Validation [SIR2-Wild] Epoch 20
+Validation [Nature] Epoch 20
+Validation Epoch 20 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 20:  76%|███████▌  | 3000/3966 [35:47<11:31,  1.40it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 20:  88%|████████▊ | 3500/3966 [40:39<05:24,  1.43it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 20
+Validation [SIR2-Objects] Epoch 20
+Validation [SIR2-PostCard] Epoch 20
+Validation [SIR2-Wild] Epoch 20
+Validation [Nature] Epoch 20
+Validation Epoch 20 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 20:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 21:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 21:  13%|█▎        | 500/3966 [04:57<34:19,  1.68it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 21
+Validation [SIR2-Objects] Epoch 21
+Validation [SIR2-PostCard] Epoch 21
+Validation [SIR2-Wild] Epoch 21
+Validation [Nature] Epoch 21
+Validation Epoch 21 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 21:  25%|██▌       | 1000/3966 [12:02<35:43,  1.38it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 21:  38%|███▊      | 1500/3966 [16:56<27:50,  1.48it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 21
+Validation [SIR2-Objects] Epoch 21
+Validation [SIR2-PostCard] Epoch 21
+Validation [SIR2-Wild] Epoch 21
+Validation [Nature] Epoch 21
+Validation Epoch 21 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 21:  50%|█████     | 2000/3966 [23:59<23:35,  1.39it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 21:  63%|██████▎   | 2500/3966 [28:52<16:55,  1.44it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 21
+Validation [SIR2-Objects] Epoch 21
+Validation [SIR2-PostCard] Epoch 21
+Validation [SIR2-Wild] Epoch 21
+Validation [Nature] Epoch 21
+Validation Epoch 21 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 21:  76%|███████▌  | 3000/3966 [35:59<11:35,  1.39it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 21:  88%|████████▊ | 3500/3966 [40:51<05:26,  1.43it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 21
+Validation [SIR2-Objects] Epoch 21
+Validation [SIR2-PostCard] Epoch 21
+Validation [SIR2-Wild] Epoch 21
+Validation [Nature] Epoch 21
+Validation Epoch 21 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 21:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 22:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 22:  13%|█▎        | 500/3966 [04:53<33:54,  1.70it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 22
+Validation [SIR2-Objects] Epoch 22
+Validation [SIR2-PostCard] Epoch 22
+Validation [SIR2-Wild] Epoch 22
+Validation [Nature] Epoch 22
+Validation Epoch 22 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 22:  25%|██▌       | 1000/3966 [11:57<35:26,  1.39it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 22:  38%|███▊      | 1500/3966 [16:51<27:42,  1.48it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 22
+Validation [SIR2-Objects] Epoch 22
+Validation [SIR2-PostCard] Epoch 22
+Validation [SIR2-Wild] Epoch 22
+Validation [Nature] Epoch 22
+Validation Epoch 22 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 22:  50%|█████     | 2000/3966 [23:54<23:29,  1.39it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 22:  63%|██████▎   | 2500/3966 [28:47<16:52,  1.45it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 22
+Validation [SIR2-Objects] Epoch 22
+Validation [SIR2-PostCard] Epoch 22
+Validation [SIR2-Wild] Epoch 22
+Validation [Nature] Epoch 22
+Validation Epoch 22 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 22:  76%|███████▌  | 3000/3966 [35:57<11:34,  1.39it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 22:  88%|████████▊ | 3500/3966 [40:49<05:26,  1.43it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 22
+Validation [SIR2-Objects] Epoch 22
+Validation [SIR2-PostCard] Epoch 22
+Validation [SIR2-Wild] Epoch 22
+Validation [Nature] Epoch 22
+Validation Epoch 22 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 22:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 23:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 23:  13%|█▎        | 500/3966 [04:53<33:54,  1.70it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 23
+Validation [SIR2-Objects] Epoch 23
+Validation [SIR2-PostCard] Epoch 23
+Validation [SIR2-Wild] Epoch 23
+Validation [Nature] Epoch 23
+Validation Epoch 23 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 23:  25%|██▌       | 1000/3966 [11:58<35:30,  1.39it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 23:  38%|███▊      | 1500/3966 [16:50<27:41,  1.48it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 23
+Validation [SIR2-Objects] Epoch 23
+Validation [SIR2-PostCard] Epoch 23
+Validation [SIR2-Wild] Epoch 23
+Validation [Nature] Epoch 23
+Validation Epoch 23 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 23:  50%|█████     | 2000/3966 [23:54<23:29,  1.39it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 23:  63%|██████▎   | 2500/3966 [28:47<16:52,  1.45it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 23
+Validation [SIR2-Objects] Epoch 23
+Validation [SIR2-PostCard] Epoch 23
+Validation [SIR2-Wild] Epoch 23
+Validation [Nature] Epoch 23
+Validation Epoch 23 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 23:  76%|███████▌  | 3000/3966 [35:48<11:31,  1.40it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 23:  88%|████████▊ | 3500/3966 [40:40<05:24,  1.43it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 23
+Validation [SIR2-Objects] Epoch 23
+Validation [SIR2-PostCard] Epoch 23
+Validation [SIR2-Wild] Epoch 23
+Validation [Nature] Epoch 23
+Validation Epoch 23 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 23:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 24:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 24:  13%|█▎        | 500/3966 [04:53<33:54,  1.70it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 24
+Validation [SIR2-Objects] Epoch 24
+Validation [SIR2-PostCard] Epoch 24
+Validation [SIR2-Wild] Epoch 24
+Validation [Nature] Epoch 24
+Validation Epoch 24 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 24:  25%|██▌       | 1000/3966 [12:00<35:35,  1.39it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 24:  38%|███▊      | 1500/3966 [16:49<27:40,  1.49it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 24
+Validation [SIR2-Objects] Epoch 24
+Validation [SIR2-PostCard] Epoch 24
+Validation [SIR2-Wild] Epoch 24
+Validation [Nature] Epoch 24
+Validation Epoch 24 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 24:  50%|█████     | 2000/3966 [23:49<23:25,  1.40it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 24:  63%|██████▎   | 2500/3966 [28:43<16:50,  1.45it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 24
+Validation [SIR2-Objects] Epoch 24
+Validation [SIR2-PostCard] Epoch 24
+Validation [SIR2-Wild] Epoch 24
+Validation [Nature] Epoch 24
+Validation Epoch 24 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 24:  76%|███████▌  | 3000/3966 [35:48<11:31,  1.40it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 24:  88%|████████▊ | 3500/3966 [40:41<05:25,  1.43it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 24
+Validation [SIR2-Objects] Epoch 24
+Validation [SIR2-PostCard] Epoch 24
+Validation [SIR2-Wild] Epoch 24
+Validation [Nature] Epoch 24
+Validation Epoch 24 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 24:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 25:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 25:  13%|█▎        | 500/3966 [04:55<34:09,  1.69it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 25
+Validation [SIR2-Objects] Epoch 25
+Validation [SIR2-PostCard] Epoch 25
+Validation [SIR2-Wild] Epoch 25
+Validation [Nature] Epoch 25
+Validation Epoch 25 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 25:  25%|██▌       | 1000/3966 [12:00<35:37,  1.39it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 25:  38%|███▊      | 1500/3966 [16:53<27:46,  1.48it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 25
+Validation [SIR2-Objects] Epoch 25
+Validation [SIR2-PostCard] Epoch 25
+Validation [SIR2-Wild] Epoch 25
+Validation [Nature] Epoch 25
+Validation Epoch 25 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 25:  50%|█████     | 2000/3966 [23:59<23:34,  1.39it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 25:  63%|██████▎   | 2500/3966 [28:52<16:55,  1.44it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 25
+Validation [SIR2-Objects] Epoch 25
+Validation [SIR2-PostCard] Epoch 25
+Validation [SIR2-Wild] Epoch 25
+Validation [Nature] Epoch 25
+Validation Epoch 25 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 25:  76%|███████▌  | 3000/3966 [35:56<11:34,  1.39it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 25:  88%|████████▊ | 3500/3966 [40:52<05:26,  1.43it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 25
+Validation [SIR2-Objects] Epoch 25
+Validation [SIR2-PostCard] Epoch 25
+Validation [SIR2-Wild] Epoch 25
+Validation [Nature] Epoch 25
+Validation Epoch 25 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 25:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 26:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 26:  13%|█▎        | 500/3966 [04:53<33:56,  1.70it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 26
+Validation [SIR2-Objects] Epoch 26
+Validation [SIR2-PostCard] Epoch 26
+Validation [SIR2-Wild] Epoch 26
+Validation [Nature] Epoch 26
+Validation Epoch 26 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 26:  25%|██▌       | 1000/3966 [11:58<35:32,  1.39it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 26:  38%|███▊      | 1500/3966 [16:53<27:46,  1.48it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 26
+Validation [SIR2-Objects] Epoch 26
+Validation [SIR2-PostCard] Epoch 26
+Validation [SIR2-Wild] Epoch 26
+Validation [Nature] Epoch 26
+Validation Epoch 26 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 26:  50%|█████     | 2000/3966 [24:00<23:35,  1.39it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 26:  63%|██████▎   | 2500/3966 [28:56<16:58,  1.44it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 26
+Validation [SIR2-Objects] Epoch 26
+Validation [SIR2-PostCard] Epoch 26
+Validation [SIR2-Wild] Epoch 26
+Validation [Nature] Epoch 26
+Validation Epoch 26 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 26:  76%|███████▌  | 3000/3966 [36:02<11:36,  1.39it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 26:  88%|████████▊ | 3500/3966 [40:55<05:26,  1.43it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 26
+Validation [SIR2-Objects] Epoch 26
+Validation [SIR2-PostCard] Epoch 26
+Validation [SIR2-Wild] Epoch 26
+Validation [Nature] Epoch 26
+Validation Epoch 26 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 26:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 27:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 27:  13%|█▎        | 500/3966 [04:54<33:59,  1.70it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 27
+Validation [SIR2-Objects] Epoch 27
+Validation [SIR2-PostCard] Epoch 27
+Validation [SIR2-Wild] Epoch 27
+Validation [Nature] Epoch 27
+Validation Epoch 27 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 27:  25%|██▌       | 1000/3966 [12:00<35:37,  1.39it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 27:  38%|███▊      | 1500/3966 [16:54<27:48,  1.48it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 27
+Validation [SIR2-Objects] Epoch 27
+Validation [SIR2-PostCard] Epoch 27
+Validation [SIR2-Wild] Epoch 27
+Validation [Nature] Epoch 27
+Validation Epoch 27 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 27:  50%|█████     | 2000/3966 [23:58<23:33,  1.39it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 27:  63%|██████▎   | 2500/3966 [28:50<16:54,  1.44it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 27
+Validation [SIR2-Objects] Epoch 27
+Validation [SIR2-PostCard] Epoch 27
+Validation [SIR2-Wild] Epoch 27
+Validation [Nature] Epoch 27
+Validation Epoch 27 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 27:  76%|███████▌  | 3000/3966 [35:53<11:33,  1.39it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 27:  88%|████████▊ | 3500/3966 [40:46<05:25,  1.43it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 27
+Validation [SIR2-Objects] Epoch 27
+Validation [SIR2-PostCard] Epoch 27
+Validation [SIR2-Wild] Epoch 27
+Validation [Nature] Epoch 27
+Validation Epoch 27 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 27:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 28:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 28:  13%|█▎        | 500/3966 [04:57<34:19,  1.68it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 28
+Validation [SIR2-Objects] Epoch 28
+Validation [SIR2-PostCard] Epoch 28
+Validation [SIR2-Wild] Epoch 28
+Validation [Nature] Epoch 28
+Validation Epoch 28 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 28:  25%|██▌       | 1000/3966 [12:05<35:53,  1.38it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 28:  38%|███▊      | 1500/3966 [17:00<27:57,  1.47it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 28
+Validation [SIR2-Objects] Epoch 28
+Validation [SIR2-PostCard] Epoch 28
+Validation [SIR2-Wild] Epoch 28
+Validation [Nature] Epoch 28
+Validation Epoch 28 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 28:  50%|█████     | 2000/3966 [24:04<23:39,  1.38it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 28:  63%|██████▎   | 2500/3966 [28:58<16:59,  1.44it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 28
+Validation [SIR2-Objects] Epoch 28
+Validation [SIR2-PostCard] Epoch 28
+Validation [SIR2-Wild] Epoch 28
+Validation [Nature] Epoch 28
+Validation Epoch 28 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 28:  76%|███████▌  | 3000/3966 [36:00<11:35,  1.39it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 28:  88%|████████▊ | 3500/3966 [40:51<05:26,  1.43it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 28
+Validation [SIR2-Objects] Epoch 28
+Validation [SIR2-PostCard] Epoch 28
+Validation [SIR2-Wild] Epoch 28
+Validation [Nature] Epoch 28
+Validation Epoch 28 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 28:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 29:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 29:  13%|█▎        | 500/3966 [04:57<34:18,  1.68it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 29
+Validation [SIR2-Objects] Epoch 29
+Validation [SIR2-PostCard] Epoch 29
+Validation [SIR2-Wild] Epoch 29
+Validation [Nature] Epoch 29
+Validation Epoch 29 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 29:  25%|██▌       | 1000/3966 [12:01<35:39,  1.39it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 29:  38%|███▊      | 1500/3966 [16:49<27:39,  1.49it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 29
+Validation [SIR2-Objects] Epoch 29
+Validation [SIR2-PostCard] Epoch 29
+Validation [SIR2-Wild] Epoch 29
+Validation [Nature] Epoch 29
+Validation Epoch 29 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 29:  50%|█████     | 2000/3966 [23:55<23:30,  1.39it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 29:  63%|██████▎   | 2500/3966 [28:46<16:52,  1.45it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 29
+Validation [SIR2-Objects] Epoch 29
+Validation [SIR2-PostCard] Epoch 29
+Validation [SIR2-Wild] Epoch 29
+Validation [Nature] Epoch 29
+Validation Epoch 29 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 29:  76%|███████▌  | 3000/3966 [35:47<11:31,  1.40it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 29:  88%|████████▊ | 3500/3966 [40:41<05:25,  1.43it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 29
+Validation [SIR2-Objects] Epoch 29
+Validation [SIR2-PostCard] Epoch 29
+Validation [SIR2-Wild] Epoch 29
+Validation [Nature] Epoch 29
+Validation Epoch 29 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 29:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 30:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 30:  13%|█▎        | 500/3966 [04:51<33:41,  1.71it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 30
+Validation [SIR2-Objects] Epoch 30
+Validation [SIR2-PostCard] Epoch 30
+Validation [SIR2-Wild] Epoch 30
+Validation [Nature] Epoch 30
+Validation Epoch 30 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 30:  25%|██▌       | 1000/3966 [11:49<35:05,  1.41it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 30:  38%|███▊      | 1500/3966 [16:37<27:19,  1.50it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 30
+Validation [SIR2-Objects] Epoch 30
+Validation [SIR2-PostCard] Epoch 30
+Validation [SIR2-Wild] Epoch 30
+Validation [Nature] Epoch 30
+Validation Epoch 30 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 30:  50%|█████     | 2000/3966 [23:36<23:12,  1.41it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 30:  63%|██████▎   | 2500/3966 [28:22<16:38,  1.47it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 30
+Validation [SIR2-Objects] Epoch 30
+Validation [SIR2-PostCard] Epoch 30
+Validation [SIR2-Wild] Epoch 30
+Validation [Nature] Epoch 30
+Validation Epoch 30 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 30:  76%|███████▌  | 3000/3966 [35:21<11:22,  1.41it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 30:  88%|████████▊ | 3500/3966 [40:09<05:20,  1.45it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 30
+Validation [SIR2-Objects] Epoch 30
+Validation [SIR2-PostCard] Epoch 30
+Validation [SIR2-Wild] Epoch 30
+Validation [Nature] Epoch 30
+Validation Epoch 30 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 30:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 31:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 31:  13%|█▎        | 500/3966 [04:47<33:14,  1.74it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 31
+Validation [SIR2-Objects] Epoch 31
+Validation [SIR2-PostCard] Epoch 31
+Validation [SIR2-Wild] Epoch 31
+Validation [Nature] Epoch 31
+Validation Epoch 31 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 31:  25%|██▌       | 1000/3966 [11:42<34:44,  1.42it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 31:  38%|███▊      | 1500/3966 [16:28<27:05,  1.52it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 31
+Validation [SIR2-Objects] Epoch 31
+Validation [SIR2-PostCard] Epoch 31
+Validation [SIR2-Wild] Epoch 31
+Validation [Nature] Epoch 31
+Validation Epoch 31 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 31:  50%|█████     | 2000/3966 [23:23<22:59,  1.43it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 31:  63%|██████▎   | 2500/3966 [28:07<16:29,  1.48it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 31
+Validation [SIR2-Objects] Epoch 31
+Validation [SIR2-PostCard] Epoch 31
+Validation [SIR2-Wild] Epoch 31
+Validation [Nature] Epoch 31
+Validation Epoch 31 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 31:  76%|███████▌  | 3000/3966 [35:05<11:18,  1.42it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 31:  88%|████████▊ | 3500/3966 [39:53<05:18,  1.46it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 31
+Validation [SIR2-Objects] Epoch 31
+Validation [SIR2-PostCard] Epoch 31
+Validation [SIR2-Wild] Epoch 31
+Validation [Nature] Epoch 31
+Validation Epoch 31 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 31:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 32:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 32:  13%|█▎        | 500/3966 [04:45<33:01,  1.75it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 32
+Validation [SIR2-Objects] Epoch 32
+Validation [SIR2-PostCard] Epoch 32
+Validation [SIR2-Wild] Epoch 32
+Validation [Nature] Epoch 32
+Validation Epoch 32 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 32:  25%|██▌       | 1000/3966 [11:38<34:30,  1.43it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 32:  38%|███▊      | 1500/3966 [16:21<26:54,  1.53it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 32
+Validation [SIR2-Objects] Epoch 32
+Validation [SIR2-PostCard] Epoch 32
+Validation [SIR2-Wild] Epoch 32
+Validation [Nature] Epoch 32
+Validation Epoch 32 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 32:  50%|█████     | 2000/3966 [23:14<22:50,  1.43it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 32:  63%|██████▎   | 2500/3966 [28:02<16:26,  1.49it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 32
+Validation [SIR2-Objects] Epoch 32
+Validation [SIR2-PostCard] Epoch 32
+Validation [SIR2-Wild] Epoch 32
+Validation [Nature] Epoch 32
+Validation Epoch 32 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 32:  76%|███████▌  | 3000/3966 [34:55<11:14,  1.43it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 32:  88%|████████▊ | 3500/3966 [39:38<05:16,  1.47it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 32
+Validation [SIR2-Objects] Epoch 32
+Validation [SIR2-PostCard] Epoch 32
+Validation [SIR2-Wild] Epoch 32
+Validation [Nature] Epoch 32
+Validation Epoch 32 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 32:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 33:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 33:  13%|█▎        | 500/3966 [04:46<33:06,  1.74it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 33
+Validation [SIR2-Objects] Epoch 33
+Validation [SIR2-PostCard] Epoch 33
+Validation [SIR2-Wild] Epoch 33
+Validation [Nature] Epoch 33
+Validation Epoch 33 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 33:  25%|██▌       | 1000/3966 [11:41<34:39,  1.43it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 33:  38%|███▊      | 1500/3966 [16:29<27:06,  1.52it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 33
+Validation [SIR2-Objects] Epoch 33
+Validation [SIR2-PostCard] Epoch 33
+Validation [SIR2-Wild] Epoch 33
+Validation [Nature] Epoch 33
+Validation Epoch 33 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 33:  50%|█████     | 2000/3966 [23:19<22:56,  1.43it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 33:  63%|██████▎   | 2500/3966 [28:04<16:27,  1.48it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 33
+Validation [SIR2-Objects] Epoch 33
+Validation [SIR2-PostCard] Epoch 33
+Validation [SIR2-Wild] Epoch 33
+Validation [Nature] Epoch 33
+Validation Epoch 33 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 33:  76%|███████▌  | 3000/3966 [34:57<11:15,  1.43it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 33:  88%|████████▊ | 3500/3966 [39:40<05:16,  1.47it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 33
+Validation [SIR2-Objects] Epoch 33
+Validation [SIR2-PostCard] Epoch 33
+Validation [SIR2-Wild] Epoch 33
+Validation [Nature] Epoch 33
+Validation Epoch 33 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 33:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 34:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 34:  13%|█▎        | 500/3966 [04:47<33:13,  1.74it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 34
+Validation [SIR2-Objects] Epoch 34
+Validation [SIR2-PostCard] Epoch 34
+Validation [SIR2-Wild] Epoch 34
+Validation [Nature] Epoch 34
+Validation Epoch 34 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 34:  25%|██▌       | 1000/3966 [11:37<34:28,  1.43it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 34:  38%|███▊      | 1500/3966 [16:20<26:52,  1.53it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 34
+Validation [SIR2-Objects] Epoch 34
+Validation [SIR2-PostCard] Epoch 34
+Validation [SIR2-Wild] Epoch 34
+Validation [Nature] Epoch 34
+Validation Epoch 34 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 34:  50%|█████     | 2000/3966 [23:12<22:48,  1.44it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 34:  63%|██████▎   | 2500/3966 [27:57<16:23,  1.49it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 34
+Validation [SIR2-Objects] Epoch 34
+Validation [SIR2-PostCard] Epoch 34
+Validation [SIR2-Wild] Epoch 34
+Validation [Nature] Epoch 34
+Validation Epoch 34 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 34:  76%|███████▌  | 3000/3966 [34:51<11:13,  1.43it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 34:  88%|████████▊ | 3500/3966 [39:36<05:16,  1.47it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 34
+Validation [SIR2-Objects] Epoch 34
+Validation [SIR2-PostCard] Epoch 34
+Validation [SIR2-Wild] Epoch 34
+Validation [Nature] Epoch 34
+Validation Epoch 34 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 34:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 35:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 35:  13%|█▎        | 500/3966 [04:47<33:10,  1.74it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 35
+Validation [SIR2-Objects] Epoch 35
+Validation [SIR2-PostCard] Epoch 35
+Validation [SIR2-Wild] Epoch 35
+Validation [Nature] Epoch 35
+Validation Epoch 35 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 35:  25%|██▌       | 1000/3966 [11:45<34:52,  1.42it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 35:  38%|███▊      | 1500/3966 [16:30<27:08,  1.51it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 35
+Validation [SIR2-Objects] Epoch 35
+Validation [SIR2-PostCard] Epoch 35
+Validation [SIR2-Wild] Epoch 35
+Validation [Nature] Epoch 35
+Validation Epoch 35 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 35:  50%|█████     | 2000/3966 [23:26<23:02,  1.42it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 35:  63%|██████▎   | 2500/3966 [28:12<16:32,  1.48it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 35
+Validation [SIR2-Objects] Epoch 35
+Validation [SIR2-PostCard] Epoch 35
+Validation [SIR2-Wild] Epoch 35
+Validation [Nature] Epoch 35
+Validation Epoch 35 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 35:  76%|███████▌  | 3000/3966 [35:11<11:19,  1.42it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 35:  88%|████████▊ | 3500/3966 [39:56<05:19,  1.46it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 35
+Validation [SIR2-Objects] Epoch 35
+Validation [SIR2-PostCard] Epoch 35
+Validation [SIR2-Wild] Epoch 35
+Validation [Nature] Epoch 35
+Validation Epoch 35 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 35:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 36:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 36:  13%|█▎        | 500/3966 [04:43<32:42,  1.77it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 36
+Validation [SIR2-Objects] Epoch 36
+Validation [SIR2-PostCard] Epoch 36
+Validation [SIR2-Wild] Epoch 36
+Validation [Nature] Epoch 36
+Validation Epoch 36 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 36:  25%|██▌       | 1000/3966 [11:37<34:27,  1.43it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 36:  38%|███▊      | 1500/3966 [16:21<26:54,  1.53it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 36
+Validation [SIR2-Objects] Epoch 36
+Validation [SIR2-PostCard] Epoch 36
+Validation [SIR2-Wild] Epoch 36
+Validation [Nature] Epoch 36
+Validation Epoch 36 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 36:  50%|█████     | 2000/3966 [23:11<22:47,  1.44it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 36:  63%|██████▎   | 2500/3966 [27:56<16:22,  1.49it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 36
+Validation [SIR2-Objects] Epoch 36
+Validation [SIR2-PostCard] Epoch 36
+Validation [SIR2-Wild] Epoch 36
+Validation [Nature] Epoch 36
+Validation Epoch 36 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 36:  76%|███████▌  | 3000/3966 [34:49<11:12,  1.44it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 36:  88%|████████▊ | 3500/3966 [39:33<05:16,  1.47it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 36
+Validation [SIR2-Objects] Epoch 36
+Validation [SIR2-PostCard] Epoch 36
+Validation [SIR2-Wild] Epoch 36
+Validation [Nature] Epoch 36
+Validation Epoch 36 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 36:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 37:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 37:  13%|█▎        | 500/3966 [04:44<32:52,  1.76it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 37
+Validation [SIR2-Objects] Epoch 37
+Validation [SIR2-PostCard] Epoch 37
+Validation [SIR2-Wild] Epoch 37
+Validation [Nature] Epoch 37
+Validation Epoch 37 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 37:  25%|██▌       | 1000/3966 [11:38<34:33,  1.43it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 37:  38%|███▊      | 1500/3966 [16:23<26:57,  1.53it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 37
+Validation [SIR2-Objects] Epoch 37
+Validation [SIR2-PostCard] Epoch 37
+Validation [SIR2-Wild] Epoch 37
+Validation [Nature] Epoch 37
+Validation Epoch 37 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 37:  50%|█████     | 2000/3966 [23:16<22:52,  1.43it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 37:  63%|██████▎   | 2500/3966 [28:03<16:27,  1.49it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 37
+Validation [SIR2-Objects] Epoch 37
+Validation [SIR2-PostCard] Epoch 37
+Validation [SIR2-Wild] Epoch 37
+Validation [Nature] Epoch 37
+Validation Epoch 37 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 37:  76%|███████▌  | 3000/3966 [34:58<11:15,  1.43it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 37:  88%|████████▊ | 3500/3966 [39:43<05:17,  1.47it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 37
+Validation [SIR2-Objects] Epoch 37
+Validation [SIR2-PostCard] Epoch 37
+Validation [SIR2-Wild] Epoch 37
+Validation [Nature] Epoch 37
+Validation Epoch 37 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 37:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 38:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 38:  13%|█▎        | 500/3966 [04:42<32:40,  1.77it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 38
+Validation [SIR2-Objects] Epoch 38
+Validation [SIR2-PostCard] Epoch 38
+Validation [SIR2-Wild] Epoch 38
+Validation [Nature] Epoch 38
+Validation Epoch 38 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 38:  25%|██▌       | 1000/3966 [11:35<34:22,  1.44it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 38:  38%|███▊      | 1500/3966 [16:20<26:51,  1.53it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 38
+Validation [SIR2-Objects] Epoch 38
+Validation [SIR2-PostCard] Epoch 38
+Validation [SIR2-Wild] Epoch 38
+Validation [Nature] Epoch 38
+Validation Epoch 38 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 38:  50%|█████     | 2000/3966 [23:14<22:50,  1.43it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 38:  63%|██████▎   | 2500/3966 [28:01<16:26,  1.49it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 38
+Validation [SIR2-Objects] Epoch 38
+Validation [SIR2-PostCard] Epoch 38
+Validation [SIR2-Wild] Epoch 38
+Validation [Nature] Epoch 38
+Validation Epoch 38 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 38:  76%|███████▌  | 3000/3966 [34:51<11:13,  1.43it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 38:  88%|████████▊ | 3500/3966 [39:36<05:16,  1.47it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 38
+Validation [SIR2-Objects] Epoch 38
+Validation [SIR2-PostCard] Epoch 38
+Validation [SIR2-Wild] Epoch 38
+Validation [Nature] Epoch 38
+Validation Epoch 38 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 38:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 39:   0%|          | 0/3966 [00:00<?, ?it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 39:  13%|█▎        | 500/3966 [04:49<33:28,  1.73it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 39
+Validation [SIR2-Objects] Epoch 39
+Validation [SIR2-PostCard] Epoch 39
+Validation [SIR2-Wild] Epoch 39
+Validation [Nature] Epoch 39
+Validation Epoch 39 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 39:  25%|██▌       | 1000/3966 [11:43<34:47,  1.42it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 39:  38%|███▊      | 1500/3966 [16:29<27:06,  1.52it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 39
+Validation [SIR2-Objects] Epoch 39
+Validation [SIR2-PostCard] Epoch 39
+Validation [SIR2-Wild] Epoch 39
+Validation [Nature] Epoch 39
+Validation Epoch 39 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 39:  50%|█████     | 2000/3966 [23:22<22:58,  1.43it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 39:  63%|██████▎   | 2500/3966 [28:07<16:29,  1.48it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 39
+Validation [SIR2-Objects] Epoch 39
+Validation [SIR2-PostCard] Epoch 39
+Validation [SIR2-Wild] Epoch 39
+Validation [Nature] Epoch 39
+Validation Epoch 39 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Epoch 39:  76%|███████▌  | 3000/3966 [35:00<11:16,  1.43it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Epoch 39:  88%|████████▊ | 3500/3966 [39:37<05:16,  1.47it/s, v_num=0, train/l_g_pix_t=nan.0, train/l_g_pix_r=nan.0, train/l_g_percep_t=nan.0, train/l_g_grad=nan.0]
+Validation [Real20] Epoch 39
+Validation [SIR2-Objects] Epoch 39
+Validation [SIR2-PostCard] Epoch 39
+Validation [SIR2-Wild] Epoch 39
+Validation [Nature] Epoch 39
+Validation Epoch 39 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8864 at Epoch 2 Step 12889
+Dataset [DSRTestDataset] - Real20 is built.
+Dataset [DSRTestDataset] - SIR2-Objects is built.
+Dataset [DSRTestDataset] - SIR2-PostCard is built.
+Dataset [DSRTestDataset] - SIR2-Wild is built.
+Dataset [DSRTestDataset] - Nature is built.
+Restoring states from the checkpoint path at /root/autodl-tmp/experiments/train_sirs_rdnet/checkpoints/epoch=2-step=13000-metrics/average/psnr=25.4147.ckpt
+Loaded model weights from the checkpoint at /root/autodl-tmp/experiments/train_sirs_rdnet/checkpoints/epoch=2-step=13000-metrics/average/psnr=25.4147.ckpt
+Validation [Real20] Epoch 40
+Validation [SIR2-Objects] Epoch 40
+Validation [SIR2-PostCard] Epoch 40
+Validation [SIR2-Wild] Epoch 40
+Validation [Nature] Epoch 40
+Validation Epoch 40 Average Metrics:
+# The Best Average PSNR: 25.4147 at Epoch 2 Step 12889
+# The Best Average SSIM: 0.8896 at Epoch 40 Step 162606
+metrics/Nature/psnr        22.247295379638672        22.247295379638672        22.247295379638672
+metrics/Nature/ssim        0.7963835000991821        0.7963835000991821        0.7963835000991821
+metrics/Real20/psnr        22.663724899291992        22.663724899291992        22.663724899291992
+metrics/Real20/ssim        0.7897366881370544        0.7897366881370544        0.7897366881370544
+metrics/SIR2-Objects/psnr     26.182151794433594        26.182151794433594        26.182151794433594
+metrics/SIR2-Objects/ssim     0.906645655632019         0.906645655632019         0.906645655632019
+metrics/SIR2-PostCard/psnr    24.91696548461914         24.91696548461914         24.91696548461914
+metrics/SIR2-PostCard/ssim    0.889458179473877         0.889458179473877         0.889458179473877
+metrics/SIR2-Wild/psnr      26.683835983276367        26.683835983276367        26.683835983276367
+metrics/SIR2-Wild/ssim      0.898013710975647         0.898013710975647         0.898013710975647
+metrics/average/psnr       25.426589965820312        25.426589965820312        25.426589965820312
+metrics/average/ssim       0.8895635604858398        0.8895635604858398        0.8895635604858398
+metrics/Nature/psnr        22.247295379638672        22.247295379638672
+metrics/Nature/ssim        0.7963835000991821        0.7963835000991821
+metrics/Real20/psnr        22.663724899291992        22.663724899291992
+metrics/Real20/ssim        0.7897366881370544        0.7897366881370544
+metrics/SIR2-Objects/psnr     26.182151794433594        26.182151794433594
+metrics/SIR2-Objects/ssim     0.906645655632019         0.906645655632019
+metrics/SIR2-PostCard/psnr    24.91696548461914         24.91696548461914
+metrics/SIR2-PostCard/ssim    0.889458179473877         0.889458179473877
+metrics/SIR2-Wild/psnr      26.683835983276367        26.683835983276367
+metrics/SIR2-Wild/ssim      0.898013710975647         0.898013710975647
+metrics/average/psnr       25.426589965820312        25.426589965820312
+metrics/average/ssim       0.8895635604858398        0.8895635604858398
